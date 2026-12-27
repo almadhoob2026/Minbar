@@ -74,10 +74,15 @@ jobs:
           mnt="$(mktemp -d)"
           hdiutil attach -nobrowse -readonly -mountpoint "$mnt" dist/Minbar-*-arm64.dmg >/dev/null
           MINBAR_SELF_CHECK="$out" "$mnt/Minbar.app/Contents/MacOS/Nota.App" > "$out/app.log" 2>&1 & pid=$!
-          for i in $(seq 90); do [ -f "$out/result.txt" ] && break; kill -0 $pid 2>/dev/null || break; sleep 2; done
+          for i in $(seq 150); do [ -f "$out/result.txt" ] && break; kill -0 $pid 2>/dev/null || break; sleep 2; done
           sleep 2; kill $pid 2>/dev/null || true
           if [ ! -f "$out/result.txt" ]; then tail -50 "$out/app.log"; echo "the app did not finish its check"; exit 1; fi
           cat "$out/result.txt"
+          for f in main 1-form 1-result; do   # small copies in the log, to look at without the artifact
+            [ -f "$out/$f.png" ] || continue
+            sips -Z 1100 -s format jpeg -s formatOptions 45 "$out/$f.png" --out "$out/$f.jpg" >/dev/null
+            echo "PICTURE $f"; base64 -b 3000 -i "$out/$f.jpg" | sed 's/^/PIC /'
+          done
           tail -1 "$out/result.txt" | grep -q '^All checks passed'
       - uses: actions/upload-artifact@v6
         if: always()

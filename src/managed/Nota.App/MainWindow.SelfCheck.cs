@@ -71,12 +71,22 @@ public partial class MainWindow
                 if (item.Tool is { Params.Count: > 0 } tool)
                     await PictureAsync(new MajlisToolWindow(item.Name, item.Description, tool, tracks), Path.Combine(dir, $"{number}-form.png"));
                 var lines = new List<string>();
-                var result = await scripting.Tools.RunAsync(item, null,
+                if (number is 2 or 4) await PlayAsync();
+                if (number is 6) Engine.Transport.SetSections([new(0, 40, "One"), new(40, 40, "Two")]);
+                object? args = number switch
+                {
+                    3 => new { voice = tracks[1].Id, style = "Naai (wide echo)" },
+                    7 => new { voice = tracks[1].Id, amountDb = 9 },
+                    _ => null,
+                };
+                var result = await scripting.Tools.RunAsync(item, args is null ? null : System.Text.Json.JsonSerializer.SerializeToElement(args),
                     line => { if (line.Kind is ConsoleKind.Log or ConsoleKind.Warn) lock (lines) lines.Add(line.Text); },
                     _ => Task.FromResult(true));
                 string text;
                 lock (lines) text = string.Join(" | ", lines);
-                Check(result.Ok, $"{item.Name}: {(result.Ok ? text : result.Error)}");
+                // A build machine may have no sound output: nothing plays there, and these two say so.
+                bool silent = number is 2 or 4 && !_selfCheckPlayed && result.Error?.StartsWith("Play at least", StringComparison.Ordinal) == true;
+                Check(result.Ok || silent, $"{item.Name}: {(result.Ok ? text : result.Error)}{(silent ? " (no sound output here)" : "")}");
                 if (number is 1 or 8) await PictureAsync(new MajlisResultWindow(item.Name, result.Ok ? text.Replace(" | ", "\n") : result.Error ?? ""), Path.Combine(dir, $"{number}-result.png"));
             }
             await Task.Delay(1000);
@@ -86,6 +96,18 @@ public partial class MainWindow
         report.Add(failed == 0 ? "All checks passed." : failed + " checks failed.");
         await File.WriteAllLinesAsync(Path.Combine(dir, "result.txt"), report);
         Environment.Exit(failed == 0 ? 0 : 1);
+    }
+
+    private bool _selfCheckPlayed;
+
+    private async Task PlayAsync()
+    {
+        double from = 0;
+        Engine.Transport.Seek(0);
+        Engine.Transport.Play();
+        await Task.Delay(33000);
+        _selfCheckPlayed = Engine.Transport.PositionBeats > from;
+        Engine.Transport.Stop();
     }
 
     private async Task PictureAsync(Window window, string path)
