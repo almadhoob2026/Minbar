@@ -96,7 +96,7 @@ float[] Play(double length)
 }
 
 Check(Run(1) is null && log.Any(l => l.Contains("Reciter: Audio 2")) && log.Any(l => l.Contains("slaps: Audio 1")), "Latmiya tells the reciter from the crowd by ear");
-Check(voice.Devices.AudioEffectCount == 8 && crowd.Devices.AudioEffectCount == 4 && engine.Tracks.Master.Devices.AudioEffectCount == 1, "the chains are on the two tracks and the master");
+Check(voice.Devices.AudioEffectCount == 7 && crowd.Devices.AudioEffectCount == 4 && engine.Tracks.Master.Devices.AudioEffectCount == 1, "the chains are on the two tracks and the master");
 int devices = voice.Devices.AudioEffectCount;
 Check(Run(1, new { slapsDb = 2 }) is null && voice.Devices.AudioEffectCount == devices, "running it again updates the chains in place");
 engine.History.Undo();

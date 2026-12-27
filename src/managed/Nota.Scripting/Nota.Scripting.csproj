@@ -19,7 +19,7 @@
   <!-- Minbar's own tools, installed into the library on start (ScriptingService.Bundled.cs). -->
   <ItemGroup>
     <EmbeddedResource Include="Bundled/*.notatool" LogicalName="bundled/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Effects/*.notadevice;Effects/presets.json" LogicalName="effects/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Effects/*.notadevice;Effects/presets.json;Effects/LICENSE-EffeTune.txt" LogicalName="effects/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

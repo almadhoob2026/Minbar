@@ -28,6 +28,12 @@ Interface headers for ASIO driver I/O on Windows. Source:
 <https://www.steinberg.net/developers/asiosdk-open>. "ASIO" is a trademark of Steinberg
 Media Technologies GmbH.
 
+## EffeTune
+Copyright © 2025-2026 Yoshiyuki Kobayashi.
+Licensed under the **MIT License** (full text: `src/managed/Nota.Scripting/Effects/LICENSE-EffeTune.txt`, also inside the app).
+Minbar's Dattorro Plate Reverb, FDN Reverb, RS Reverb and Echo Delay are its algorithms and presets, rewritten in Nota's device
+language. <https://github.com/Frieve-A/effetune>
+
 ## Avalonia
 Copyright © .NET Foundation and Contributors.
 Licensed under the **MIT License**. <https://avaloniaui.net>

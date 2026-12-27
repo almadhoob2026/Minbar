@@ -14,12 +14,19 @@ An audio studio for Husseini majalis on Apple Silicon Macs: everything in [Nota]
 |---|---|
 | 1 Latmiya | تسمع التسجيلين، وتميّز الرادود من الجمهور، وتجهّز المؤثرات، وتوازن اللطم |
 | 2 Balance slaps | ضبط أدق لمستوى اللطم بعد التشغيل |
-| 3 Voice style | طابع خطيب، أو نعي بصدى واسع، أو رادود |
+| 3 Voice style | طابع خطيب، أو نعي بصدى واسع، أو رادود، أو تعليق تعليمي بلا صدى |
 | 4 Loudness for publishing | الجهارة المناسبة لإنستغرام أو يوتيوب أو البودكاست |
 | 5 Phone speaker check | محاكاة سماعة الجوال |
 | 6 YouTube chapters | فصول المجلس بأوقاتها، جاهزة للنسخ |
 | 7 Remove noise | إزالة الضجيج، تلقائيًا أو من عينة |
 | 8 Echo at verse ends | الصدى يظهر في آخر كلمة من البيت ويخفت أثناء الكلام |
+| 9 EffeTune effects | يضع أحد مؤثرات EffeTune على المسار بإعداد جاهز |
+| Compare with the original (A/B) | يبدّل بين التسجيل الأصلي والنتيجة أثناء السماع، بالجهارة نفسها |
+| Process several files | يعالج عدة تسجيلات صوتية دفعة واحدة، ويحفظ كلًّا منها ملفًا جديدًا |
+
+## مؤثرات EffeTune
+
+**Dattorro Plate Reverb** و**FDN Reverb** و**RS Reverb** و**Echo Delay**، بكل أزرارها، منقولة من [EffeTune](https://github.com/Frieve-A/effetune) (Yoshiyuki Kobayashi, MIT). تجدها أيضًا في المتصفح الجانبي ضمن الأجهزة المحفوظة. Minbar changes one thing: with 5, 6 or 7 lines, EffeTune's FDN can grow without end; here those settings use a mix that always dies away.
 
 ## التثبيت
 
