@@ -164,8 +164,12 @@ internal sealed class MajlisCompareWindow : NotaWindow
     private void Choose(bool original)
     {
         _listen(original);
-        _a.Classes.Set("primary", original);
-        _b.Classes.Set("primary", !original);
+        foreach (var (button, on) in new[] { (_a, original), (_b, !original) })
+        {
+            button.BorderThickness = new Thickness(2);
+            button.BorderBrush = on ? NotaPalette.Accent : Brushes.Transparent;
+            button.Foreground = on ? NotaPalette.Accent : NotaPalette.TextSecondary;
+        }
     }
 
     private void TogglePlay()

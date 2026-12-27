@@ -10,8 +10,8 @@
       "damping": 0.001,
       "modDepth": 1.0,
       "modRate": 1.0,
-      "wetMix": 28.0,
-      "dryMix": 100.0
+      "wetMix": 0.28,
+      "dryMix": 1.0
     },
     "Vocal Plate": {
       "preDelay": 25.0,
@@ -23,8 +23,8 @@
       "damping": 0.0005,
       "modDepth": 2.0,
       "modRate": 0.8,
-      "wetMix": 32.0,
-      "dryMix": 100.0
+      "wetMix": 0.32,
+      "dryMix": 1.0
     },
     "Dark Vintage Plate": {
       "preDelay": 10.0,
@@ -36,8 +36,8 @@
       "damping": 0.01,
       "modDepth": 1.5,
       "modRate": 0.6,
-      "wetMix": 30.0,
-      "dryMix": 100.0
+      "wetMix": 0.3,
+      "dryMix": 1.0
     },
     "Long Wash": {
       "preDelay": 10.0,
@@ -49,8 +49,8 @@
       "damping": 0.002,
       "modDepth": 3.0,
       "modRate": 1.2,
-      "wetMix": 40.0,
-      "dryMix": 100.0
+      "wetMix": 0.4,
+      "dryMix": 1.0
     }
   },
   "FDN Reverb": {
@@ -64,10 +64,10 @@
       "lowCut": 120.0,
       "modDepth": 2.0,
       "modRate": 0.5,
-      "diffusion": 100.0,
-      "wetMix": 22.0,
-      "dryMix": 100.0,
-      "stereoWidth": 100.0
+      "diffusion": 1.0,
+      "wetMix": 0.22,
+      "dryMix": 1.0,
+      "stereoWidth": 1.0
     },
     "Warm Hall": {
       "reverbTime": 2.6,
@@ -79,10 +79,10 @@
       "lowCut": 80.0,
       "modDepth": 3.0,
       "modRate": 0.3,
-      "diffusion": 100.0,
-      "wetMix": 32.0,
-      "dryMix": 100.0,
-      "stereoWidth": 120.0
+      "diffusion": 1.0,
+      "wetMix": 0.32,
+      "dryMix": 1.0,
+      "stereoWidth": 1.2
     },
     "Bright Plate": {
       "reverbTime": 1.6,
@@ -94,10 +94,10 @@
       "lowCut": 250.0,
       "modDepth": 6.0,
       "modRate": 1.2,
-      "diffusion": 100.0,
-      "wetMix": 32.0,
-      "dryMix": 100.0,
-      "stereoWidth": 140.0
+      "diffusion": 1.0,
+      "wetMix": 0.32,
+      "dryMix": 1.0,
+      "stereoWidth": 1.4
     },
     "Vast Cavern": {
       "reverbTime": 10.0,
@@ -109,10 +109,10 @@
       "lowCut": 60.0,
       "modDepth": 5.0,
       "modRate": 0.2,
-      "diffusion": 100.0,
-      "wetMix": 45.0,
-      "dryMix": 100.0,
-      "stereoWidth": 160.0
+      "diffusion": 1.0,
+      "wetMix": 0.45,
+      "dryMix": 1.0,
+      "stereoWidth": 1.6
     }
   },
   "RS Reverb": {
@@ -122,10 +122,10 @@
       "reverbTime": 0.5,
       "density": 8.0,
       "diffusion": 0.6,
-      "damping": 70.0,
+      "damping": 0.7,
       "highDamp": 4000.0,
       "lowDamp": 250.0,
-      "mix": 14.0
+      "mix": 0.14
     },
     "Jazz Club": {
       "preDelay": 15.0,
@@ -133,10 +133,10 @@
       "reverbTime": 1.2,
       "density": 8.0,
       "diffusion": 0.7,
-      "damping": 75.0,
+      "damping": 0.75,
       "highDamp": 3500.0,
       "lowDamp": 200.0,
-      "mix": 25.0
+      "mix": 0.25
     },
     "Concert Hall": {
       "preDelay": 25.0,
@@ -144,10 +144,10 @@
       "reverbTime": 2.2,
       "density": 8.0,
       "diffusion": 0.75,
-      "damping": 70.0,
+      "damping": 0.7,
       "highDamp": 3000.0,
       "lowDamp": 150.0,
-      "mix": 35.0
+      "mix": 0.35
     },
     "Cathedral": {
       "preDelay": 40.0,
@@ -155,42 +155,42 @@
       "reverbTime": 6.0,
       "density": 8.0,
       "diffusion": 0.8,
-      "damping": 60.0,
+      "damping": 0.6,
       "highDamp": 1800.0,
       "lowDamp": 100.0,
-      "mix": 45.0
+      "mix": 0.45
     }
   },
   "Echo Delay": {
     "Radood": {
       "preDelay": 0,
       "delaySize": 490,
-      "damping": 100,
+      "damping": 1.0,
       "highDamp": 9000,
       "lowDamp": 400,
-      "mix": 14.7,
-      "feedback": 25,
-      "pingPong": 0
+      "mix": 0.147,
+      "feedback": 0.25,
+      "pingPong": 0.0
     },
     "Naai": {
       "preDelay": 0,
       "delaySize": 680,
-      "damping": 100,
+      "damping": 1.0,
       "highDamp": 14000,
       "lowDamp": 150,
-      "mix": 7.8,
-      "feedback": 18,
-      "pingPong": 0
+      "mix": 0.078,
+      "feedback": 0.18,
+      "pingPong": 0.0
     },
     "Khatib": {
       "preDelay": 0,
       "delaySize": 340,
-      "damping": 100,
+      "damping": 1.0,
       "highDamp": 5000,
       "lowDamp": 400,
-      "mix": 2.0,
-      "feedback": 10,
-      "pingPong": 0
+      "mix": 0.02,
+      "feedback": 0.1,
+      "pingPong": 0.0
     }
   }
 }

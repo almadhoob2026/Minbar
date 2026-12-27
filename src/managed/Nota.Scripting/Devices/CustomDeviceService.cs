@@ -305,6 +305,7 @@ public sealed partial class CustomDeviceService : IProjectCustomDevices, Nota.Mc
             "ct" => value.ToString("0", c),
             _ when p.Curve == DspCurve.Toggle => value >= 0.5 ? "On" : "Off",
             _ when p.Curve == DspCurve.Stepped => value.ToString("0", c),
+            _ when p.Max - p.Min <= 1 => value.ToString("0.00##", c),   // 0.0005 reads as it is, not as 0.00
             _ => value.ToString("0.00", c),
         };
         if (unit == "Hz" && value >= 1000) unit = "kHz";

@@ -62,6 +62,13 @@ internal static class CustomDeviceCard
         var root = new DockPanel { Margin = new Thickness(instrument ? NotaSpace.DeviceInset : 0) };
         DockPanel.SetDock(statusRow, Dock.Top);
         root.Children.Add(statusRow);
+        // The header says "Custom" for every custom device: the card says which one it is.
+        if (CustomDeviceUi.Saved?.DeviceName(track, di, chain) is { Length: > 0 } name && name != "Custom")
+        {
+            var which = new TextBlock { Text = name, FontSize = NotaType.Body, FontWeight = FontWeight.SemiBold, Foreground = TextPrimary, Margin = new Thickness(4, 0, 0, 6) };
+            DockPanel.SetDock(which, Dock.Top);
+            root.Children.Add(which);
+        }
         if (extra is not null)
         {
             DockPanel.SetDock(extra.Bottom, Dock.Bottom);
@@ -152,7 +159,14 @@ internal static class CustomDeviceCard
             if (!knob.Dragging && Math.Abs(access.Get(slot) - knob.Value) > 1e-4) knob.Value = access.Get(slot);
             value.Text = Text();
         });
-        return KnobCell(def.Name, knob, value, CellW);
+        return KnobCell(Words(def.Name), knob, value, CellW);
+    }
+
+    /// <summary>"preDelay" as "Pre delay"; a name of one word or with other signs stays as written.</summary>
+    private static string Words(string name)
+    {
+        if (!name.Skip(1).Any(char.IsUpper) || !name.All(char.IsLetterOrDigit) || char.IsUpper(name[0])) return name;
+        return char.ToUpperInvariant(name[0]) + string.Concat(name.Skip(1).Select(c => char.IsUpper(c) ? " " + char.ToLowerInvariant(c) : c.ToString()));
     }
 
     internal static bool IsZero(string fp) => fp.Length == 0 || fp.Trim('0').Length == 0;
