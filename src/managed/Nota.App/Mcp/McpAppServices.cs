@@ -98,7 +98,8 @@ public sealed class McpService(
     ProjectVersionsBridge projectVersions, IProjectHistory projectHistory, IModelStore models, IClipAi clipAi,
     ISampleIndex sampleIndex, Nota.Presentation.TransportViewModel transport, IMosaicPacks mosaicPacks,
     IProcessCpu processCpu, Nota.App.Controllers.ControllerService controllers, Nota.App.Controllers.ControlApplier applier,
-    ISkillStore skillStore, IPluginStore pluginStore, ISampleStore sampleStore, IInstallApproval installApproval, IPluginRescan pluginRescan)
+    ISkillStore skillStore, IPluginStore pluginStore, ISampleStore sampleStore, IInstallApproval installApproval, IPluginRescan pluginRescan,
+    IMajlisAudio majlisAudio)
 {
     private readonly NotaMcpServer _server = new();
     private readonly SemaphoreSlim _serverChanges = new(1, 1);
@@ -171,6 +172,7 @@ public sealed class McpService(
         s.AddSingleton(projectHistory);
         s.AddSingleton(models);
         s.AddSingleton(clipAi);
+        s.AddSingleton(majlisAudio);   // Minbar's majlis operations
         s.AddSingleton(sampleIndex);
         s.AddSingleton(mosaicPacks);
         s.AddSingleton(processCpu);

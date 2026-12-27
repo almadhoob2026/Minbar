@@ -23,6 +23,12 @@ string dir = Directory.CreateTempSubdirectory("minbar-checks").FullName;
 const int rate = 48000, seconds = 60;
 string voicePath = Path.Combine(dir, "take1.wav"), crowdPath = Path.Combine(dir, "take2.wav");
 Synthesize(voicePath, crowdPath);
+if (args is ["make", { } folder])   // only the two recordings, for the packaged app's own check
+{
+    Directory.CreateDirectory(folder);
+    foreach (string take in new[] { voicePath, crowdPath }) File.Copy(take, Path.Combine(folder, Path.GetFileName(take)), true);
+    return 0;
+}
 
 using var engine = new Engine();
 var services = new ServiceCollection();

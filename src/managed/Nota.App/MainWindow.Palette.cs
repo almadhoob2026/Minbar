@@ -52,6 +52,7 @@ public partial class MainWindow
         _bindings.Listen(RefreshPaletteDevices, h => browser.LibraryChanged += h, h => browser.LibraryChanged -= h);   // favourites and tags
         InitUserToolsPalette();   // "Your tools" (specs/127)
         InitMajlisMenu();
+        InitSelfCheck();
     }
 
     private void RefreshPaletteTracks() => _paletteIndex.Set("tracks", new TrackPaletteProvider(Engine.Tracks).Build());
