@@ -128,11 +128,11 @@ internal static class DeviceLibraryTests
             svc.Delete(brokenInfo.Id);
         }
 
-        // A saved version the engine refuses (a 10 s buffer is over its memory limit) leaves the
+        // A saved version the engine refuses (a 90 s buffer is over its memory limit) leaves the
         // device as it was: its old program, still running.
         string bigFile = Path.Combine(dir, "big" + DeviceLibrary.Extension);
         File.WriteAllText(bigFile, DeviceLibrary.ToJson(new LibraryDevice(Guid.NewGuid(), 0, "Big",
-            Half.Replace("export default", "const big = buffer(10, 1);\nexport default", StringComparison.Ordinal).Replace("\"Half\"", "\"Big\"", StringComparison.Ordinal))));
+            Half.Replace("export default", "const big = buffer(90, 1);\nexport default", StringComparison.Ordinal).Replace("\"Half\"", "\"Big\"", StringComparison.Ordinal))));
         var (big, _) = svc.Import(bigFile);
         string running = svc.SourceOf(t, d)!;
         bool bigLoaded = svc.Load(t, d, 0, big!.Id);

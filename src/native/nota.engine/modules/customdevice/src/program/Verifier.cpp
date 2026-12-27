@@ -311,7 +311,7 @@ bool verifyProgram(const ProgramImage& img, double sampleRate, VerifiedLayout& l
     const int64_t perVoice = img.kind == 2 ? (static_cast<int64_t>(img.voiceSlots) + siteSlots) * img.voices : 0;
     const int64_t bytes = (static_cast<int64_t>(img.deviceSlots) + siteSlots + perVoice) * 8 + samples * 4;
     if (bytes > kMaxInstanceBytes)
-        return refuse(error, ErrorCode::OverMemory, -1, "The device needs more than 1 MiB of memory.");
+        return refuse(error, ErrorCode::OverMemory, -1, "The device needs more than 16 MiB of memory.");
 
     // Entries.
     if (img.kind == 0 && img.entry(Role::Process) == nullptr)

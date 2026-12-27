@@ -147,9 +147,9 @@ void verifierCases(Report& r) {
     }
     {
         B b;
-        b.buffer(0, 2, 30.0);
+        b.buffer(0, 2, 60.0);
         b.entry(Role::Process, 2, {B::op(Op::Nop)});
-        r.check(refusal(b) == ErrorCode::OverMemory, "a buffer over 1 MiB is refused");
+        r.check(refusal(b) == ErrorCode::OverMemory, "a buffer over 16 MiB is refused");
     }
     {
         B b;

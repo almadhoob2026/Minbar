@@ -35,7 +35,7 @@ enum class ErrorCode : int32_t {
     BadIntrinsic = 7, // an intrinsic id unknown, or its arity or state size differs
     BadEntry = 8,     // an entry point that does not fit the kind
     OverCost = 9,     // an entry over its static cost bound
-    OverMemory = 10,  // state and buffers over 1 MiB for one instance
+    OverMemory = 10,  // state and buffers over 16 MiB for one instance
 };
 
 struct LoadError {
