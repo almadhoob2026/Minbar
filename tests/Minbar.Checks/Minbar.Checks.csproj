@@ -45,4 +45,8 @@
     <ProjectReference Include="../../src/managed/Nota.Scripting/Nota.Scripting.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="standalone/*.notatool" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

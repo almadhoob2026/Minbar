@@ -91,6 +91,18 @@ Check(Run(3, new { voice = voice.Id, style = "Naai (wide echo)" }) is null && vo
 engine.Transport.SetSections([new(0, 40, "النعي"), new(40, 40, "المحاضرة"), new(80, 40, "الدعاء")]);
 Check(Run(6) is null && log.SequenceEqual(["00:00 النعي", "00:20 المحاضرة", "00:40 الدعاء"]), "Chapters");
 
+// The same tools for an unmodified Nota (tests/Minbar.Checks/standalone) stay inside a tool's limits too.
+foreach (var track in new[] { voice, crowd, engine.Tracks.Master }) while (track.Devices.AudioEffectCount > 0) track.Devices.RemoveAudioEffect(0);
+var alone = new ScriptingService(Path.Combine(dir, "standalone"), () => catalog, engine.Tracks, engine.Transport, engine.Mixer, engine.History, new Direct(), new Direct());
+foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "standalone"), "*.notatool").Order())
+{
+    var (item, error) = alone.Import(file);
+    error ??= alone.Save(item!, item!.Source) ?? item.DeclarationError;
+    if (error is null && item!.Name.StartsWith("Majlis 1", StringComparison.Ordinal))
+        error = alone.Tools.RunAsync(item, JsonSerializer.SerializeToElement(new { reciter = voice.Id, crowd = crowd.Id }), null, null).GetAwaiter().GetResult().Error;
+    Check(error is null, "for plain Nota: " + Path.GetFileName(file) + (error is null ? "" : " — " + error));
+}
+
 // An edited tool is left alone, a deleted one stays deleted.
 service.Save(service.Bundled[5], service.Bundled[5].Source + "\n// mine");
 service.Delete(service.Bundled[4]);
@@ -122,9 +134,28 @@ static void Synthesize(string voicePath, string crowdPath)
     using (var w = new WavWriter(crowdPath, rate, 2, WavBitDepth.Pcm24)) w.WriteFrames(crowd, n);
 }
 
+// The app runs operations on its UI thread, not on the script's: what they allocate there does not
+// count against a tool's memory limit. The same here.
 internal sealed class Direct : IEngineDispatch, IArrangementRefresh
 {
-    public Task<T> InvokeAsync<T>(Func<T> func) => Task.FromResult(func());
-    public Task InvokeAsync(Action action) { action(); return Task.CompletedTask; }
+    private static readonly System.Collections.Concurrent.BlockingCollection<Action> Queue = [];
+    private static readonly Thread Ui = Start();
+
+    private static Thread Start()
+    {
+        var thread = new Thread(() => { foreach (var work in Queue.GetConsumingEnumerable()) work(); }) { IsBackground = true, Name = "ui" };
+        thread.Start();
+        return thread;
+    }
+
+    public Task<T> InvokeAsync<T>(Func<T> func)
+    {
+        if (Thread.CurrentThread == Ui) return Task.FromResult(func());
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Queue.Add(() => { try { done.SetResult(func()); } catch (Exception e) { done.SetException(e); } });
+        return done.Task;
+    }
+
+    public Task InvokeAsync(Action action) => InvokeAsync(() => { action(); return true; });
     public void Refresh() { }
 }
