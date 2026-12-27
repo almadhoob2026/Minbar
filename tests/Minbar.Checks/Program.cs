@@ -14,10 +14,27 @@ using Nota.Infrastructure;
 using Nota.Mcp;
 using Nota.Mcp.Assistant;
 using Nota.Scripting;
+using Nota.Scripting.Devices;
+using Nota.Scripting.Dsp;
+using Nota.Scripting.Majlis;
 using Nota.Scripting.Runtime;
 
 int failed = 0;
 void Check(bool ok, string what) { Console.WriteLine((ok ? "ok    " : "FAIL  ") + what); if (!ok) failed++; }
+
+if (args is ["effects", { } libraryFile])   // no engine: do the EffeTune effects build? library.json is the engine's own list of functions
+{
+    var library = DspIntrinsics.FromJson(File.ReadAllText(libraryFile));
+    foreach (string name in typeof(ScriptingService).Assembly.GetManifestResourceNames().Where(n => n.EndsWith(".notadevice", StringComparison.Ordinal)))
+    {
+        using var reader = new StreamReader(typeof(ScriptingService).Assembly.GetManifestResourceStream(name)!);
+        var (device, error) = Nota.Scripting.Library.DeviceLibrary.Read(reader.ReadToEnd());
+        var built = device is null ? null : DspCompiler.Compile(device.Source, library);
+        Check(built?.Ok == true, $"{name}: {error}{string.Join("; ", built?.Errors.Take(5) ?? [])}");
+        if (built?.Ok == true) Console.WriteLine($"BYTES {device!.Name}|{Convert.ToBase64String(built.Bytes)}|{string.Join(",", built.Program!.Params.Select(q => $"{q.Slot}:{q.Name}"))}");
+    }
+    return failed == 0 ? 0 : 1;
+}
 
 string dir = Directory.CreateTempSubdirectory("minbar-checks").FullName;
 const int rate = 48000, seconds = 60;
@@ -38,6 +55,8 @@ services.AddSingleton<IAudioExporter>(new AudioExporter(engine));
 services.AddSingleton<IEngineDispatch>(new Direct());
 services.AddSingleton<IArrangementRefresh>(new Direct());
 services.AddSingleton<IMajlisAudio, MajlisAudio>();
+CustomDeviceService? custom = null;
+services.AddSingleton<IMajlisEffects>(_ => custom!);
 var catalog = ToolCatalog.Build(services.BuildServiceProvider());
 string scripts = Path.Combine(dir, "scripting");
 ScriptingService Start()
@@ -48,7 +67,9 @@ ScriptingService Start()
 }
 var service = Start();
 catalog.UserTools = service.Tools;
-Check(service.Bundled.Count == 8 && service.Bundled.All(b => b.Tool is not null), "eight tools are installed and declared: " + string.Join(", ", service.Bundled.Select(b => b.Name + (b.DeclarationError is { } e ? " (" + e + ")" : ""))));
+custom = new CustomDeviceService(engine.CustomDevices, engine.Tracks, service.Trust, Path.Combine(scripts, "devices"));
+custom.InstallBundledEffects();
+Check(service.Bundled.Count == 9 && service.Bundled.All(b => b.Tool is not null), "nine tools are installed and declared: " + string.Join(", ", service.Bundled.Select(b => b.Name + (b.DeclarationError is { } e ? " (" + e + ")" : ""))));
 
 var crowd = engine.Tracks.AddAudio(); crowd.Name = "Audio 1"; crowd.Clips.AddAudio(crowdPath, 0, 0, 0, 1f);
 var voice = engine.Tracks.AddAudio(); voice.Name = "Audio 2"; voice.Clips.AddAudio(voicePath, 0, 0, 0, 1f);
@@ -75,7 +96,7 @@ float[] Play(double length)
 }
 
 Check(Run(1) is null && log.Any(l => l.Contains("Reciter: Audio 2")) && log.Any(l => l.Contains("slaps: Audio 1")), "Latmiya tells the reciter from the crowd by ear");
-Check(voice.Devices.AudioEffectCount == 7 && crowd.Devices.AudioEffectCount == 4 && engine.Tracks.Master.Devices.AudioEffectCount == 1, "the chains are on the two tracks and the master");
+Check(voice.Devices.AudioEffectCount == 8 && crowd.Devices.AudioEffectCount == 4 && engine.Tracks.Master.Devices.AudioEffectCount == 1, "the chains are on the two tracks and the master");
 int devices = voice.Devices.AudioEffectCount;
 Check(Run(1, new { slapsDb = 2 }) is null && voice.Devices.AudioEffectCount == devices, "running it again updates the chains in place");
 engine.History.Undo();
@@ -97,6 +118,74 @@ Check(Run(3, new { voice = voice.Id, style = "Naai (wide echo)" }) is null && vo
 engine.Transport.SetSections([new(0, 40, "النعي"), new(40, 40, "المحاضرة"), new(80, 40, "الدعاء")]);
 Check(Run(6) is null && log.SequenceEqual(["00:00 النعي", "00:20 المحاضرة", "00:40 الدعاء"]), "Chapters");
 
+// The EffeTune effects: every preset runs, sounds, and dies away; one device per effect; the style still updates in place.
+int chain = voice.Devices.AudioEffectCount;
+Check(custom.Saved().Count == 4 && custom.Saved().All(d => custom.Loads(d.Id)), "the four effects are in the browser's saved devices: " + string.Join(", ", custom.Saved().Select(d => d.Name)));
+foreach (var effect in custom.Effects)
+    foreach (string preset in effect.Presets)
+        Check(Run(9, new { voice = voice.Id, effect = effect.Name + ": " + preset }) is null, effect.Name + ": " + preset);
+Check(voice.Devices.AudioEffectCount == chain + 4, $"one device per effect ({chain} -> {voice.Devices.AudioEffectCount})");
+Check(Run(3, new { voice = voice.Id, style = "Narration (teaching)" }) is null && voice.Devices.AudioEffectCount == chain + 4, "Voice style updates its chain around them");
+var bench = engine.Tracks.AddAudio();
+string click = Path.Combine(dir, "click.wav");
+using (var w = new WavWriter(click, rate, 2, WavBitDepth.Float32)) { var c = new float[rate * 2]; c[2000] = c[2001] = 0.8f; w.WriteFrames(c, rate); }
+bench.Clips.AddAudio(click, 0, 0, 0, 1f);
+voice.SetMute(true); crowd.SetMute(true);
+engine.Tracks.Master.Devices.SetAudioEffectBypassed(0, true);
+foreach (var effect in custom.Effects)
+    foreach (string preset in effect.Presets)
+    {
+        int at = custom.Add(bench.Id, effect.Name, preset, 1);
+        var ring = Play(12);
+        double Level(double from, double to) => 10 * Math.Log10(ring[(int)(from * rate * 2)..(int)(to * rate * 2)].Average(v => v * (double)v) + 1e-30);
+        var fault = engine.CustomDevices.GetFault(bench.Id, at);
+        double early = Level(0.1, 1.5), late = Level(10, 12);
+        Check(fault.State.ToString() is "None" or "Ok" or "Running" && early > -110 && late < early - 15 && ring.All(float.IsFinite), $"  {effect.Name}, {preset}: rings {early:0} dB, then {late:0} dB ({fault.State})");
+        bench.Devices.RemoveAudioEffect(at);
+    }
+bench.SetMute(true);
+voice.SetMute(false); crowd.SetMute(false);
+engine.Tracks.Master.Devices.SetAudioEffectBypassed(0, false);
+
+// A/B: the levels match, and everything comes back as it was.
+var compare = new MajlisCompare(engine);
+var pair = compare.Measure(0, 20, false, false);
+double Loud() => Nota.Application.Majlis.MajlisDsp.Loudness(Play(20), 2, rate);
+compare.Listen(true); double a = Loud();
+compare.Listen(false); double b = Loud();
+compare.End(); double after = Loud();
+Check(Math.Abs(a - b) < 0.5 && pair.OriginalLufs != pair.ProcessedLufs, $"A/B plays both at one loudness: original {pair.OriginalLufs:0.0} and finished {pair.ProcessedLufs:0.0} LUFS are heard at {a:0.0} and {b:0.0}");
+Check(Math.Abs(after - pair.ProcessedLufs) < 0.3, $"and leaves the mix as it was ({after:0.0})");
+
+// Several files.
+var batch = new MajlisBatch((e, samples) => new MajlisAudio(e.Tracks, e.Audio, e.History, samples), e => new AudioExporter(e));
+string results = Path.Combine(dir, "results");
+byte[] untouched = System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(voicePath));
+foreach (var (style, target, format, noise) in new[] { ("Narration (teaching)", "Podcast", ExportFormat.Flac, true), ("Khatib (lecture)", "YouTube / Spotify", ExportFormat.Wav, false), ("Naai (wide echo)", "Instagram / TikTok", ExportFormat.Mp3, false) })
+{
+    var timer = System.Diagnostics.Stopwatch.StartNew();
+    string what = $"{style}, {target}, {format}";
+    try
+    {
+        var made = batch.Process(voicePath, new MajlisBatchOptions(style, target, noise, format, results));
+        // Read the finished file back and measure it on its own.
+        var check = engine.Tracks.AddAudio();
+        int clip = check.Clips.AddAudio(made.Output, 0, 0, 0, 1f);
+        check.Clips.TryGetAudioClipInfo(clip, out var info);
+        engine.Audio.TryGetSampleInfo(info.SampleId, out var sample);
+        var sound = engine.Audio.ReadSample(info.SampleId);
+        double lufs = Nota.Application.Majlis.MajlisDsp.Loudness(sound, sample.Channels, sample.SampleRate), goal = target == "Podcast" ? -16 : -14;
+        Check(made.OnTarget && Math.Abs(lufs - goal) < 1.3 && sound.Max(Math.Abs) <= 0.95, $"batch: {Path.GetFileName(made.Output)} ({what}): the file is {lufs:0.0} LUFS, peak {20 * Math.Log10(sound.Max(Math.Abs)):0.0} dB, {timer.Elapsed.TotalSeconds:0.0} s for a minute");
+        engine.Tracks.Remove(check);
+    }
+    catch (Exception e) { Check(false, $"batch: {what}: {e.Message}"); }
+}
+Check(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(voicePath)).SequenceEqual(untouched), "the recording itself is unchanged");
+string? refused = null;
+try { File.WriteAllText(Path.Combine(dir, "text.wav"), "not audio"); batch.Process(Path.Combine(dir, "text.wav"), new MajlisBatchOptions("Khatib (lecture)", "Podcast", false, ExportFormat.Wav, results)); }
+catch (Exception e) { refused = e.Message; }
+Check(refused?.Contains("could not be read", StringComparison.Ordinal) == true, "a file that is not audio is refused: " + refused);
+
 // The same tools for an unmodified Nota (tests/Minbar.Checks/standalone) stay inside a tool's limits too.
 foreach (var track in new[] { voice, crowd, engine.Tracks.Master }) while (track.Devices.AudioEffectCount > 0) track.Devices.RemoveAudioEffect(0);
 var alone = new ScriptingService(Path.Combine(dir, "standalone"), () => catalog, engine.Tracks, engine.Transport, engine.Mixer, engine.History, new Direct(), new Direct());
@@ -113,7 +202,7 @@ foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory
 service.Save(service.Bundled[5], service.Bundled[5].Source + "\n// mine");
 service.Delete(service.Bundled[4]);
 service = Start();
-Check(service.Bundled.Count == 7 && service.Bundled.Any(b => b.Source.EndsWith("// mine", StringComparison.Ordinal)), "a restart keeps the user's edits and deletions");
+Check(service.Bundled.Count == 8 && service.Bundled.Any(b => b.Source.EndsWith("// mine", StringComparison.Ordinal)), "a restart keeps the user's edits and deletions");
 
 Console.WriteLine(failed == 0 ? "All checks passed." : failed + " checks failed.");
 return failed == 0 ? 0 : 1;

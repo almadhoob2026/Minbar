@@ -7,7 +7,7 @@ name: Minbar
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'work/**']
   workflow_dispatch:
 
 concurrency:
@@ -29,6 +29,8 @@ jobs:
         run: dotnet build src/managed/Nota.App -c Release --nologo -p:NotaSkipWebBuild=true
       - name: Compile the checks
         run: dotnet build tests/Minbar.Checks -c Release --nologo
+      - name: Compile the EffeTune effects
+        run: dotnet run --no-build --project tests/Minbar.Checks -c Release -- effects tests/Minbar.Checks/library.json
 
   macos:
     needs: compile
@@ -78,7 +80,7 @@ jobs:
           sleep 2; kill $pid 2>/dev/null || true
           if [ ! -f "$out/result.txt" ]; then tail -50 "$out/app.log"; echo "the app did not finish its check"; exit 1; fi
           cat "$out/result.txt"
-          for f in main 1-form 1-result; do   # small copies in the log, to look at without the artifact
+          for f in main compare batch 3-form 9-form; do   # small copies in the log, to look at without the artifact
             [ -f "$out/$f.png" ] || continue
             sips -Z 1100 -s format jpeg -s formatOptions 45 "$out/$f.png" --out "$out/$f.jpg" >/dev/null
             echo "PICTURE $f"; base64 -b 3000 -i "$out/$f.jpg" | sed 's/^/PIC /'

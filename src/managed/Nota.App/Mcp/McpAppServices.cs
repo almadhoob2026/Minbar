@@ -173,6 +173,7 @@ public sealed class McpService(
         s.AddSingleton(models);
         s.AddSingleton(clipAi);
         s.AddSingleton(majlisAudio);   // Minbar's majlis operations
+        s.AddSingleton<IMajlisEffects>(_ => App.Services.GetRequiredService<Nota.Scripting.Devices.CustomDeviceService>());
         s.AddSingleton(sampleIndex);
         s.AddSingleton(mosaicPacks);
         s.AddSingleton(processCpu);

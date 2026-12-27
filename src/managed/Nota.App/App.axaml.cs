@@ -81,6 +81,7 @@ public partial class App : Avalonia.Application
         services.AddSingleton<IAppUpdater>(_ => new AppUpdater(AppInfo.Version));
         services.AddSingleton<IClipAi, ClipAi>();
         services.AddSingleton<IMajlisAudio, MajlisAudio>();
+        services.AddSingleton<IMajlisCompare, MajlisCompare>();
         services.AddSingleton<IPresetLibrary, PresetLibrary>();
         services.AddSingleton(sp => sp.GetRequiredService<Nota.Engine.Engine>().Audio);
         services.AddSingleton(sp => new ProjectReset(sp.GetRequiredService<Nota.Engine.Engine>().Reset));
@@ -158,6 +159,7 @@ public partial class App : Avalonia.Application
                 System.IO.Path.Combine(NotaPaths.SubDir("scripting"), "devices"));
             if (sp.GetRequiredService<IProjectStore>() is ProjectStore store) store.CustomDevices = custom;
             sp.GetRequiredService<IPresetStore>().CustomDevices = custom;
+            custom.InstallBundledEffects();   // Minbar's effects from EffeTune
             return custom;
         });
         services.AddSingleton<ICustomDeviceEditing>(sp => sp.GetRequiredService<Nota.Scripting.Devices.CustomDeviceService>());

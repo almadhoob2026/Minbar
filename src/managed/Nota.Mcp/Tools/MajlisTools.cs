@@ -12,7 +12,7 @@ using Nota.Engine;
 namespace Nota.Mcp.Tools;
 
 [McpServerToolType]
-public sealed class MajlisTools(Transport transport, EditHistory history, IEngineDispatch dispatch, IArrangementRefresh refresh, IMajlisAudio majlis)
+public sealed class MajlisTools(Transport transport, EditHistory history, IEngineDispatch dispatch, IArrangementRefresh refresh, IMajlisAudio majlis, IMajlisEffects effects)
     : ToolGroup(dispatch, refresh, history.BeginGroup, history.EndGroup)
 {
     public sealed record TrackReading(
@@ -85,6 +85,16 @@ public sealed class MajlisTools(Transport transport, EditHistory history, IEngin
             foreach (var (_, file) in done) try { File.Delete(file); } catch { /* temp; best-effort */ }
         }
         return done.Count;
+    }
+
+    [McpServerTool(Name = "majlis_add_effect"), ToolSafety(Safety.Change), Description(
+        "Put one of the EffeTune effects on a track with a preset, or change the one already there: Dattorro Plate Reverb, FDN Reverb, RS Reverb or "
+        + "Echo Delay. It goes before a Ceiling that ends the chain. amount 0..2 scales its level (1 = as the preset). Without a preset it uses the "
+        + "effect's defaults. Returns the device's index in the chain.")]
+    public Task<int> AddEffect(int trackId, string effect, string? preset = null, double amount = 1)
+    {
+        if (amount is < 0 or > 2) throw new ArgumentException("amount is 0..2");
+        return Mutate(() => effects.Add(trackId, effect, preset, amount));
     }
 
     private async Task<int[]> Clips(int trackId)

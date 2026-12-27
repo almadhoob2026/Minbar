@@ -41,7 +41,7 @@ public partial class MainWindow
             item.Click += (_, _) => Dispatcher.UIThread.Post(() => _ = OpenMajlisToolAsync(id));
             menu.Items.Add(item);
         }
-        if (menu.Items.Count == 0) return;
+        AddMajlisCommands(menu);
         bar.Items.Insert(Math.Max(0, bar.Items.Count - 1), new NativeMenuItem { Header = "Majlis", Menu = menu });   // before Help
     }
 

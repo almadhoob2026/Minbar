@@ -1,0 +1,196 @@
+{
+  "Dattorro Plate Reverb": {
+    "Studio Plate": {
+      "preDelay": 5.0,
+      "bandwidth": 0.9995,
+      "inputDiff1": 0.75,
+      "inputDiff2": 0.625,
+      "decay": 0.45,
+      "decayDiff1": 0.7,
+      "damping": 0.001,
+      "modDepth": 1.0,
+      "modRate": 1.0,
+      "wetMix": 28.0,
+      "dryMix": 100.0
+    },
+    "Vocal Plate": {
+      "preDelay": 25.0,
+      "bandwidth": 0.9995,
+      "inputDiff1": 0.75,
+      "inputDiff2": 0.625,
+      "decay": 0.6,
+      "decayDiff1": 0.7,
+      "damping": 0.0005,
+      "modDepth": 2.0,
+      "modRate": 0.8,
+      "wetMix": 32.0,
+      "dryMix": 100.0
+    },
+    "Dark Vintage Plate": {
+      "preDelay": 10.0,
+      "bandwidth": 0.65,
+      "inputDiff1": 0.75,
+      "inputDiff2": 0.625,
+      "decay": 0.62,
+      "decayDiff1": 0.7,
+      "damping": 0.01,
+      "modDepth": 1.5,
+      "modRate": 0.6,
+      "wetMix": 30.0,
+      "dryMix": 100.0
+    },
+    "Long Wash": {
+      "preDelay": 10.0,
+      "bandwidth": 0.9995,
+      "inputDiff1": 0.75,
+      "inputDiff2": 0.625,
+      "decay": 0.85,
+      "decayDiff1": 0.7,
+      "damping": 0.002,
+      "modDepth": 3.0,
+      "modRate": 1.2,
+      "wetMix": 40.0,
+      "dryMix": 100.0
+    }
+  },
+  "FDN Reverb": {
+    "Tight Room": {
+      "reverbTime": 0.45,
+      "density": 8.0,
+      "preDelay": 5.0,
+      "baseDelay": 14.0,
+      "delaySpread": 4.0,
+      "hfDamp": 7.0,
+      "lowCut": 120.0,
+      "modDepth": 2.0,
+      "modRate": 0.5,
+      "diffusion": 100.0,
+      "wetMix": 22.0,
+      "dryMix": 100.0,
+      "stereoWidth": 100.0
+    },
+    "Warm Hall": {
+      "reverbTime": 2.6,
+      "density": 8.0,
+      "preDelay": 35.0,
+      "baseDelay": 42.0,
+      "delaySpread": 16.0,
+      "hfDamp": 5.0,
+      "lowCut": 80.0,
+      "modDepth": 3.0,
+      "modRate": 0.3,
+      "diffusion": 100.0,
+      "wetMix": 32.0,
+      "dryMix": 100.0,
+      "stereoWidth": 120.0
+    },
+    "Bright Plate": {
+      "reverbTime": 1.6,
+      "density": 8.0,
+      "preDelay": 10.0,
+      "baseDelay": 12.0,
+      "delaySpread": 2.0,
+      "hfDamp": 1.0,
+      "lowCut": 250.0,
+      "modDepth": 6.0,
+      "modRate": 1.2,
+      "diffusion": 100.0,
+      "wetMix": 32.0,
+      "dryMix": 100.0,
+      "stereoWidth": 140.0
+    },
+    "Vast Cavern": {
+      "reverbTime": 10.0,
+      "density": 8.0,
+      "preDelay": 60.0,
+      "baseDelay": 58.0,
+      "delaySpread": 24.0,
+      "hfDamp": 3.0,
+      "lowCut": 60.0,
+      "modDepth": 5.0,
+      "modRate": 0.2,
+      "diffusion": 100.0,
+      "wetMix": 45.0,
+      "dryMix": 100.0,
+      "stereoWidth": 160.0
+    }
+  },
+  "RS Reverb": {
+    "Small Room": {
+      "preDelay": 5.0,
+      "roomSize": 3.5,
+      "reverbTime": 0.5,
+      "density": 8.0,
+      "diffusion": 0.6,
+      "damping": 70.0,
+      "highDamp": 4000.0,
+      "lowDamp": 250.0,
+      "mix": 14.0
+    },
+    "Jazz Club": {
+      "preDelay": 15.0,
+      "roomSize": 9.0,
+      "reverbTime": 1.2,
+      "density": 8.0,
+      "diffusion": 0.7,
+      "damping": 75.0,
+      "highDamp": 3500.0,
+      "lowDamp": 200.0,
+      "mix": 25.0
+    },
+    "Concert Hall": {
+      "preDelay": 25.0,
+      "roomSize": 35.0,
+      "reverbTime": 2.2,
+      "density": 8.0,
+      "diffusion": 0.75,
+      "damping": 70.0,
+      "highDamp": 3000.0,
+      "lowDamp": 150.0,
+      "mix": 35.0
+    },
+    "Cathedral": {
+      "preDelay": 40.0,
+      "roomSize": 40.0,
+      "reverbTime": 6.0,
+      "density": 8.0,
+      "diffusion": 0.8,
+      "damping": 60.0,
+      "highDamp": 1800.0,
+      "lowDamp": 100.0,
+      "mix": 45.0
+    }
+  },
+  "Echo Delay": {
+    "Radood": {
+      "preDelay": 0,
+      "delaySize": 490,
+      "damping": 100,
+      "highDamp": 9000,
+      "lowDamp": 400,
+      "mix": 14.7,
+      "feedback": 25,
+      "pingPong": 0
+    },
+    "Naai": {
+      "preDelay": 0,
+      "delaySize": 680,
+      "damping": 100,
+      "highDamp": 14000,
+      "lowDamp": 150,
+      "mix": 7.8,
+      "feedback": 18,
+      "pingPong": 0
+    },
+    "Khatib": {
+      "preDelay": 0,
+      "delaySize": 340,
+      "damping": 100,
+      "highDamp": 5000,
+      "lowDamp": 400,
+      "mix": 2.0,
+      "feedback": 10,
+      "pingPong": 0
+    }
+  }
+}
