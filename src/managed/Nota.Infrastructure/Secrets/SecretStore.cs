@@ -29,7 +29,7 @@ public static class SecretStore
     /// <summary>Forgets the secret; true when none is left (also when there was none, or no store).</summary>
     public static bool Delete(string account) => Backend is null || Guard(() => Backend.Delete(account));
 
-    internal const string Service = "Nota";
+    internal const string Service = "Minbar";
 
     private static T? Guard<T>(Func<T?> action)
     {

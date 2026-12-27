@@ -16,6 +16,11 @@
     <PackageReference Include="Jint" Version="4.18.2" />
   </ItemGroup>
 
+  <!-- Minbar's own tools, installed into the library on start (ScriptingService.Bundled.cs). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Bundled/*.notatool" LogicalName="bundled/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Nota.Application\Nota.Application.csproj" />
     <ProjectReference Include="..\Nota.Engine\Nota.Engine.csproj" />

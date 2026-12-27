@@ -51,6 +51,7 @@ public partial class MainWindow
         _bindings.Listen(RefreshPalettePresets, h => browser.PresetsRebuilt += h, h => browser.PresetsRebuilt -= h);
         _bindings.Listen(RefreshPaletteDevices, h => browser.LibraryChanged += h, h => browser.LibraryChanged -= h);   // favourites and tags
         InitUserToolsPalette();   // "Your tools" (specs/127)
+        InitMajlisMenu();
     }
 
     private void RefreshPaletteTracks() => _paletteIndex.Set("tracks", new TrackPaletteProvider(Engine.Tracks).Build());

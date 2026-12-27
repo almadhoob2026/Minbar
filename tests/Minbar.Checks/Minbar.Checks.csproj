@@ -1,0 +1,48 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Runs Minbar's bundled Majlis tools through the real script runtime, operations and engine. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Copy the right native engine for the build host: nota_engine.dll on Windows,
+       libnota_engine.dylib on macOS, libnota_engine.so on Linux. -->
+  <PropertyGroup>
+    <NotaNativeDir Condition="'$(NotaNativeDir)' == ''">$(MSBuildProjectDirectory)/../../src/native/nota.engine/build</NotaNativeDir>
+    <NotaEngineLib Condition="'$(NotaEngineLib)' == '' and '$(NotaEngineDylib)' != ''">$(NotaEngineDylib)</NotaEngineLib>
+    <NotaEngineLib Condition="'$(NotaEngineLib)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">$(NotaNativeDir)/nota_engine.dll</NotaEngineLib>
+    <NotaEngineLib Condition="'$(NotaEngineLib)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">$(NotaNativeDir)/libnota_engine.so</NotaEngineLib>
+    <NotaEngineLib Condition="'$(NotaEngineLib)' == ''">$(NotaNativeDir)/libnota_engine.dylib</NotaEngineLib>
+    <NotaEngineLibName Condition="$([MSBuild]::IsOSPlatform('Windows'))">nota_engine.dll</NotaEngineLibName>
+    <NotaEngineLibName Condition="'$(NotaEngineLibName)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">libnota_engine.so</NotaEngineLibName>
+    <NotaEngineLibName Condition="'$(NotaEngineLibName)' == ''">libnota_engine.dylib</NotaEngineLibName>
+    <NotaEngineLibNormalized Condition="'$(NotaEngineLib)' != ''">$([MSBuild]::NormalizePath('$(NotaEngineLib)'))</NotaEngineLibNormalized>
+    <NotaNativeLibDir Condition="'$(NotaEngineLib)' != ''">$([MSBuild]::NormalizeDirectory('$([System.IO.Path]::GetDirectoryName("$(NotaEngineLibNormalized)"))'))</NotaNativeLibDir>
+    <NotaNativeSiblingPattern Condition="'$(NotaEngineLib)' != '' and $([MSBuild]::IsOSPlatform('Windows'))">$(NotaNativeLibDir)nota_*.dll</NotaNativeSiblingPattern>
+    <NotaNativeSiblingPattern Condition="'$(NotaNativeSiblingPattern)' == '' and '$(NotaEngineLib)' != '' and $([MSBuild]::IsOSPlatform('Linux'))">$(NotaNativeLibDir)libnota_*.so</NotaNativeSiblingPattern>
+    <NotaNativeSiblingPattern Condition="'$(NotaNativeSiblingPattern)' == '' and '$(NotaEngineLib)' != ''">$(NotaNativeLibDir)libnota_*.dylib</NotaNativeSiblingPattern>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(NotaEngineLib)')">
+    <None Include="$(NotaEngineLib)">
+      <Link>$(NotaEngineLibName)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(NotaNativeSiblingPattern)" Exclude="$(NotaEngineLibNormalized);$(NotaNativeLibDir)$(NotaEngineLibName)" Condition="'$(NotaNativeSiblingPattern)' != ''">
+      <Link>%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/managed/Nota.Application/Nota.Application.csproj" />
+    <ProjectReference Include="../../src/managed/Nota.Engine/Nota.Engine.csproj" />
+    <ProjectReference Include="../../src/managed/Nota.Infrastructure/Nota.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/managed/Nota.Mcp/Nota.Mcp.csproj" />
+    <ProjectReference Include="../../src/managed/Nota.Scripting/Nota.Scripting.csproj" />
+  </ItemGroup>
+
+</Project>

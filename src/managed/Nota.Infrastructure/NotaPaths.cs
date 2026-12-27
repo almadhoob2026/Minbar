@@ -38,18 +38,18 @@ public static class NotaPaths
         {
             // %APPDATA% == Roaming AppData; on Windows SpecialFolder.ApplicationData maps here.
             root = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Nota");
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Minbar");
         }
         else if (OperatingSystem.IsMacOS())
         {
             // Preserve the exact mac-only path so existing installs keep their data.
-            root = Path.Combine(Home, "Library", "Application Support", "Nota");
+            root = Path.Combine(Home, "Library", "Application Support", "Minbar");
         }
         else
         {
             var xdg = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
             var baseDir = string.IsNullOrEmpty(xdg) ? Path.Combine(Home, ".config") : xdg;
-            root = Path.Combine(baseDir, "nota");
+            root = Path.Combine(baseDir, "minbar");
         }
 
         try { Directory.CreateDirectory(root); } catch { /* best-effort */ }

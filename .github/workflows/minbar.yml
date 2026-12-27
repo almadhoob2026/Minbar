@@ -1,0 +1,82 @@
+name: Minbar
+
+# Checks the managed code first (a couple of minutes), then builds the engine, runs the majlis
+# tools on it and packages Minbar for Apple Silicon. A push to main whose VERSION has no release
+# yet also publishes the .dmg as one. Upstream Nota's own workflows are kept, inactive, in
+# .github/upstream-workflows.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: minbar-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Compile the app
+        run: dotnet build src/managed/Nota.App -c Release --nologo -p:NotaSkipWebBuild=true
+      - name: Compile the checks
+        run: dotnet build tests/Minbar.Checks -c Release --nologo
+
+  macos:
+    needs: compile
+    runs-on: macos-26
+    permissions:
+      contents: write   # publish the release
+    env:
+      CPM_SOURCE_CACHE: ${{ github.workspace }}/.cpm-cache
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_NOHASHDIR: 'true'
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/cache@v6
+        with:
+          path: |
+            .cpm-cache
+            .ccache
+          key: mac-${{ github.sha }}
+          restore-keys: mac-
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: brew install cmake ninja ccache
+      - name: Build Minbar
+        run: bash scripts/package-dmg.sh arm64
+      - name: Run the majlis tools on this build
+        run: dotnet run --project tests/Minbar.Checks -c Release -p:NotaNativeDir="$PWD/src/native/nota.engine/build-mac-arm64"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Minbar-arm64
+          path: dist/Minbar-*-arm64.dmg
+          if-no-files-found: error
+      - name: Publish the release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(tr -d '[:space:]' < VERSION)"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already out"; exit 0; fi
+          gh release create "v$v" "dist/Minbar-$v-arm64.dmg" --target "$GITHUB_SHA" --title "Minbar $v" --notes-file RELEASE.md

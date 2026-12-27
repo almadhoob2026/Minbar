@@ -55,7 +55,7 @@ std::string guardFile(const char* name) {
 #if defined(__APPLE__)
     if (dir.empty()) {
         if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0') {
-            dir = core::pathToUtf8(core::utf8ToPath(home) / "Library" / "Application Support" / "Nota");
+            dir = core::pathToUtf8(core::utf8ToPath(home) / "Library" / "Application Support" / "Minbar");
         }
     }
 #elif defined(_WIN32)

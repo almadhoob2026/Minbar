@@ -80,6 +80,7 @@ public partial class App : Avalonia.Application
         services.AddSingleton<LanguageCatalog>();
         services.AddSingleton<IAppUpdater>(_ => new AppUpdater(AppInfo.Version));
         services.AddSingleton<IClipAi, ClipAi>();
+        services.AddSingleton<IMajlisAudio, MajlisAudio>();
         services.AddSingleton<IPresetLibrary, PresetLibrary>();
         services.AddSingleton(sp => sp.GetRequiredService<Nota.Engine.Engine>().Audio);
         services.AddSingleton(sp => new ProjectReset(sp.GetRequiredService<Nota.Engine.Engine>().Reset));
@@ -143,6 +144,7 @@ public partial class App : Avalonia.Application
                 resolved.Tracks, resolved.Transport, resolved.Mixer, resolved.History,
                 sp.GetRequiredService<Nota.Mcp.IEngineDispatch>(),
                 sp.GetRequiredService<Nota.Mcp.IArrangementRefresh>());
+            scripting.InstallBundled(NotaPaths.SubDir("scripting"));   // Minbar's own tools
             mcp.Scripting = scripting.Tools;
             if (sp.GetRequiredService<IProjectStore>() is ProjectStore store) store.Scripts = scripting;
             return scripting;
@@ -434,7 +436,7 @@ public partial class App : Avalonia.Application
         foreach (var item in menu.Items.OfType<NativeMenuItem>())
             item.Header = item.Header switch
             {
-                "About Nota" => Loc.T("common.about_nota"),
+                "About Minbar" => Loc.T("common.about_nota"),
                 "Check for updates…" => Loc.T("common.check_for_updates"),
                 "Settings…" => Loc.T("app.settings"),
                 var other => other,

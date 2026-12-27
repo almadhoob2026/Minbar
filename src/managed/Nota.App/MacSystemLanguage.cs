@@ -18,7 +18,7 @@ namespace Nota.App;
 
 internal static class MacSystemLanguage
 {
-    private const string Domain = "com.nota.daw";   // CFBundleIdentifier, scripts/bundle-mac.sh
+    private const string Domain = "com.almadhoob.minbar";   // CFBundleIdentifier, scripts/bundle-mac.sh
 
     /// <summary>Make the system's own text follow <paramref name="code"/> from the next start.
     /// Best-effort: a failure leaves the system text in the OS language.</summary>
