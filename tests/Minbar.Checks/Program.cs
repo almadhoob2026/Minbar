@@ -69,7 +69,7 @@ var service = Start();
 catalog.UserTools = service.Tools;
 custom = new CustomDeviceService(engine.CustomDevices, engine.Tracks, service.Trust, Path.Combine(scripts, "devices"));
 custom.InstallBundledEffects();
-Check(service.Bundled.Count == 9 && service.Bundled.All(b => b.Tool is not null), "nine tools are installed and declared: " + string.Join(", ", service.Bundled.Select(b => b.Name + (b.DeclarationError is { } e ? " (" + e + ")" : ""))));
+Check(service.Bundled.Count == 10 && service.Bundled.All(b => b.Tool is not null), "ten tools are installed and declared: " + string.Join(", ", service.Bundled.Select(b => b.Name + (b.DeclarationError is { } e ? " (" + e + ")" : ""))));
 
 var crowd = engine.Tracks.AddAudio(); crowd.Name = "Audio 1"; crowd.Clips.AddAudio(crowdPath, 0, 0, 0, 1f);
 var voice = engine.Tracks.AddAudio(); voice.Name = "Audio 2"; voice.Clips.AddAudio(voicePath, 0, 0, 0, 1f);
@@ -78,7 +78,7 @@ var log = new List<string>();
 string? Run(int number, object? args = null)
 {
     log.Clear();
-    var item = service.Bundled[number - 1];
+    var item = service.Bundled[number];
     JsonElement? a = args is null ? null : JsonSerializer.SerializeToElement(args);
     var r = service.Tools.RunAsync(item, a, l => { if (l.Kind is ConsoleKind.Log or ConsoleKind.Warn) log.Add(l.Text); }, _ => Task.FromResult(true)).GetAwaiter().GetResult();
     Console.WriteLine($"      {item.Name}: {(r.Ok ? r.ResultJson : "error: " + r.Error)}  [{string.Join(" | ", log)}]");
@@ -186,6 +186,27 @@ try { File.WriteAllText(Path.Combine(dir, "text.wav"), "not audio"); batch.Proce
 catch (Exception e) { refused = e.Message; }
 Check(refused?.Contains("could not be read", StringComparison.Ordinal) == true, "a file that is not audio is refused: " + refused);
 
+// Lining up: a reciter and a crowd whose microphones hear each other, dropped at different places.
+engine.Transport.SetBpm(120);
+string near = Path.Combine(dir, "near.wav"), far = Path.Combine(dir, "far.wav"), other = Path.Combine(dir, "other.wav");
+Pair(3, near, far, 90, 3.7);
+Pair(4, other, Path.Combine(dir, "unused.wav"), 90, 0);
+foreach (var t in new[] { voice, crowd, bench }) while (t.Clips.TryGetAudioClipInfo(0, out _)) t.Clips.Remove(0);
+double Start(Track t) => t.Clips.TryGetAudioClipInfo(0, out var c) ? c.StartBeat / 2 : double.NaN;   // seconds at 120
+double Apart() => Start(crowd) - Start(voice);   // 3.7 when together: that much is missing from the crowd's start
+voice.Clips.AddAudio(near, 0, 0, 0, 1f);
+crowd.Clips.AddAudio(far, 16, 0, 0, 1f);
+Check(Run(0) is null && Math.Abs(Apart() - 3.7) < 0.004 && Start(voice) is 0 or 4.3, $"Line up: the crowd belongs 3.7 s after the reciter and is now at {Apart():0.0000}");
+Check(Run(0) is null && Math.Abs(Apart() - 3.7) < 0.004, "run again, nothing moves");
+engine.History.Undo();
+Check(Math.Abs(Start(crowd) - 8) < 1e-6 || Math.Abs(Apart() - 3.7) < 0.004, $"Undo ({Start(crowd):0.000} s)");
+crowd.Clips.Move(0, 0); voice.Clips.Move(0, 40);
+Check(Run(1, new { reciter = voice.Id, crowd = crowd.Id }) is null && Math.Abs(Apart() - 3.7) < 0.004, $"Latmiya lines them up by itself ({Apart():0.0000})");
+crowd.Clips.Move(0, 0); voice.Clips.Move(0, 0);
+Check(Run(0, new { reference = crowd.Id }) is null && Math.Abs(Apart() - 3.7) < 0.004 && Start(voice) >= 0, $"when there is no room before the start, the reference moves later ({Start(voice):0.000} and {Start(crowd):0.000} s)");
+crowd.Clips.Remove(0); crowd.Clips.AddAudio(other, 10, 0, 0, 1f); voice.Clips.Move(0, 0);
+Check(Run(0) is null && Start(crowd) == 5 && Start(voice) == 0, "recordings of two different majalis are left where they are");
+
 // The same tools for an unmodified Nota (tests/Minbar.Checks/standalone) stay inside a tool's limits too.
 foreach (var track in new[] { voice, crowd, engine.Tracks.Master }) while (track.Devices.AudioEffectCount > 0) track.Devices.RemoveAudioEffect(0);
 var alone = new ScriptingService(Path.Combine(dir, "standalone"), () => catalog, engine.Tracks, engine.Transport, engine.Mixer, engine.History, new Direct(), new Direct());
@@ -199,15 +220,42 @@ foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory
 }
 
 // An edited tool is left alone, a deleted one stays deleted.
-service.Save(service.Bundled[5], service.Bundled[5].Source + "\n// mine");
-service.Delete(service.Bundled[4]);
+service.Save(service.Bundled[6], service.Bundled[6].Source + "\n// mine");
+service.Delete(service.Bundled[5]);
 service = Start();
-Check(service.Bundled.Count == 8 && service.Bundled.Any(b => b.Source.EndsWith("// mine", StringComparison.Ordinal)), "a restart keeps the user's edits and deletions");
+Check(service.Bundled.Count == 9 && service.Bundled.Any(b => b.Source.EndsWith("// mine", StringComparison.Ordinal)), "a restart keeps the user's edits and deletions");
 
 Console.WriteLine(failed == 0 ? "All checks passed." : failed + " checks failed.");
 return failed == 0 ? 0 : 1;
 
 static long Sample(Track track) => track.Clips.TryGetAudioClipInfo(0, out var info) ? info.SampleId : -1;
+
+// Words and slaps at irregular moments; each microphone hears the other side faintly, and the far one starts later.
+static void Pair(int seed, string nearPath, string farPath, int length, double late)
+{
+    var random = new Random(seed);
+    int n = rate * length, skip = (int)(late * rate);
+    var words = new float[n];
+    var slaps = new float[n];
+    for (double t = 0.4; t < length - 1; t += 0.25 + random.NextDouble() * 0.7)
+    {
+        double hz = 110 + random.NextDouble() * 180, hold = 0.12 + random.NextDouble() * 0.3;
+        for (int i = 0; i < (int)(hold * rate); i++)
+        {
+            double s = (double)i / rate, v = 0;
+            for (int h = 1; h < 16; h++) v += Math.Sin(2 * Math.PI * hz * h * s) / h;
+            words[(int)(t * rate) + i] += (float)(0.12 * Math.Min(1, Math.Min(s, hold - s) * 60) * v);
+        }
+    }
+    for (double t = 0.9; t < length - 1; t += 1.7 + random.NextDouble() * 0.5)
+        for (int i = 0; i < rate / 5; i++) slaps[(int)(t * rate) + i] += (float)(0.6 * Math.Exp(-i / (0.03 * rate)) * (random.NextDouble() * 2 - 1));
+    var near = new float[n];
+    var far = new float[n - skip];
+    for (int i = 0; i < n; i++) near[i] = (float)(words[i] + 0.05 * slaps[i] + 0.001 * (random.NextDouble() - 0.5));
+    for (int i = 0; i < far.Length; i++) far[i] = (float)(slaps[i + skip] + 0.1 * words[i + skip] + 0.002 * (random.NextDouble() - 0.5));
+    using (var w = new WavWriter(nearPath, rate, 1, WavBitDepth.Pcm24)) w.WriteFrames(near, near.Length);
+    using (var w = new WavWriter(farPath, rate, 1, WavBitDepth.Pcm24)) w.WriteFrames(far, far.Length);
+}
 
 static void Synthesize(string voicePath, string crowdPath)
 {

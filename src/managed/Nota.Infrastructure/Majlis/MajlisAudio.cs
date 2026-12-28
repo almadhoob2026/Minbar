@@ -53,7 +53,7 @@ public sealed class MajlisAudio(TrackCollection tracks, AudioIo audio, EditHisto
         return new Job
         {
             TrackId = trackId, ClipIndex = clipIndex, Track = track, Clip = clip, Shape = AudioClipState.Capture(track, clipIndex, clip),
-            Data = data, Channels = info.Channels, Rate = info.SampleRate, From = from, To = to,
+            Data = data, Channels = info.Channels, Rate = info.SampleRate, From = from, To = to, Seconds = (to - from) / (double)info.SampleRate,
         };
     }
 
@@ -73,6 +73,61 @@ public sealed class MajlisAudio(TrackCollection tracks, AudioIo audio, EditHisto
         double beats = bpm / 60;
         return Array.ConvertAll(MajlisDsp.FindPhraseEnds(j.Played, j.Channels, j.Rate),
             e => (j.Clip.StartBeat + e.WordSeconds * beats, j.Clip.StartBeat + e.EndSeconds * beats));
+    }
+
+    public LineUp Compare(MajlisJob reference, MajlisJob other)
+    {
+        Job a = (Job)reference, b = (Job)other;
+        RequirePlain(a);
+        RequirePlain(b);
+        // Two tracks of one recorder start and end together: they belong together to the sample, and what is heard
+        // between them is only the way from one microphone to the other.
+        double whole = a.Data.Length / a.Channels / a.Rate, same = b.From / b.Rate - a.From / a.Rate;
+        var found = MajlisDsp.FindLineUp(a.Played, a.Channels, a.Rate, b.Played, b.Channels, b.Rate);
+        return Math.Abs(whole - b.Data.Length / b.Channels / b.Rate) < 0.001 && Math.Abs(found.LagSeconds - same) < 0.03
+            ? found with { LagSeconds = same, DriftSeconds = 0 } : found;
+    }
+
+    public double Align(MajlisJob reference, MajlisJob other, LineUp found, double bpm)
+    {
+        Job a = (Job)reference, b = (Job)other;
+        foreach (var j in new[] { a, b })
+            if (!tracks.Contains(j.Track) || !j.Track.Clips.TryGetAudioClipInfo(j.ClipIndex, out var now) || now != j.Clip)
+                throw new InvalidOperationException("The clips changed while Minbar was listening to them.");
+        double beats = bpm / 60, by = a.Clip.StartBeat + found.LagSeconds * beats - b.Clip.StartBeat;
+        if (Math.Abs(by / beats) < 0.002) return 0;
+        double earliest = Clips(b.Track).Min(c => c.StartBeat) + by;
+        history.BeginGroup();
+        try
+        {
+            if (earliest < 0) Shift(a.Track, -earliest);
+            Shift(b.Track, by - Math.Min(0, earliest));
+        }
+        finally { history.EndGroup(); }
+        return by / beats;
+    }
+
+    private static List<AudioClipInfo> Clips(Track track)
+    {
+        var list = new List<AudioClipInfo>();
+        if (track.TryGetSnapshot(out var info))
+            for (int i = 0; i < info.ClipCount; i++) if (track.Clips.TryGetAudioClipInfo(i, out var clip)) list.Add(clip);
+        return list;
+    }
+
+    // Every recording on the track by the same amount, the foremost first so none lands on another. A move can
+    // change the clips' order, so each is found again by what it is.
+    private static void Shift(Track track, double by)
+    {
+        if (by == 0) return;
+        var clips = Clips(track);
+        foreach (var clip in by > 0 ? clips.OrderByDescending(c => c.StartBeat) : clips.OrderBy(c => c.StartBeat))
+            for (int i = 0; track.TryGetSnapshot(out var info) && i < info.ClipCount; i++)
+                if (track.Clips.TryGetAudioClipInfo(i, out var now) && now == clip)
+                {
+                    track.Clips.Move(i, Math.Max(0, clip.StartBeat + by));
+                    break;
+                }
     }
 
     public string RemoveNoise(MajlisJob job, double amountDb, (double Beat, double Beats)? noise, double bpm,

@@ -12,6 +12,7 @@ An audio studio for Husseini majalis on Apple Silicon Macs: everything in [Nota]
 
 | الأداة | عملها |
 |---|---|
+| 0 Line up recordings | يطابق التسجيلات على التايم لاين بسماع المشترك بينها، أينما أفلتّها |
 | 1 Latmiya | تسمع التسجيلين، وتميّز الرادود من الجمهور، وتجهّز المؤثرات، وتوازن اللطم |
 | 2 Balance slaps | ضبط أدق لمستوى اللطم بعد التشغيل |
 | 3 Voice style | طابع خطيب، أو نعي بصدى واسع، أو رادود، أو تعليق تعليمي بلا صدى |

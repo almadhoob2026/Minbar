@@ -13,7 +13,7 @@ public sealed record SlapReport(double Seconds, int Count, double PerMinute, dou
 /// <summary>The last word of a phrase and the pause after it, in seconds.</summary>
 public readonly record struct PhraseEnd(double WordSeconds, double EndSeconds);
 
-public static class MajlisDsp
+public static partial class MajlisDsp
 {
     private const int N = 2048, Hop = 512;
     private const double DecisionDirected = 0.92, OverSubtract = 1.6, Release = 0.6;

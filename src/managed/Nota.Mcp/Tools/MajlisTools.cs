@@ -57,6 +57,39 @@ public sealed class MajlisTools(Transport transport, EditHistory history, IEngin
         return all.OrderBy(e => e.WordBeat).ToArray();
     }
 
+    public sealed record LineUpReading(
+        [property: Description("False when the two recordings have too little in common to tell; nothing was moved")] bool Found,
+        [property: Description("How far the recordings were moved against each other, ms; 0 = they were already together")] double MovedMs,
+        [property: Description("The best match against the next best; 2 and more is sure")] double Certainty,
+        [property: Description("How much they slip apart from start to end, ms (recorders with different clocks)")] double DriftMs);
+
+    [McpServerTool(Name = "majlis_line_up"), ToolSafety(Safety.Change), Description(
+        "Line up two recordings of the same event on the timeline by listening to both (they need not share a start or an end), as one undo "
+        + "step. Moves the recordings of trackId to fit referenceTrackId. Clips must play unwarped and the tempo must not be automated.")]
+    public async Task<LineUpReading> LineUp(int referenceTrackId, int trackId)
+    {
+        if (referenceTrackId == trackId) throw new ArgumentException("Choose two different tracks.");
+        double bpm = await Read(() => transport.IsTempoAutomated
+            ? throw new InvalidOperationException("The tempo is automated: remove its lane first.") : transport.Bpm);
+        MajlisJob a = await Longest(referenceTrackId), b = await Longest(trackId);
+        var found = await Task.Run(() => majlis.Compare(a, b));
+        double certainty = Math.Round(found.Certainty, 1);
+        if (found.Certainty < 1.6) return new LineUpReading(false, 0, certainty, 0);
+        double moved = await Mutate(() => majlis.Align(a, b, found, bpm));
+        return new LineUpReading(true, Math.Round(moved * 1000, 1), certainty, Math.Round(found.DriftSeconds * 1000, 1));
+    }
+
+    private async Task<MajlisJob> Longest(int trackId)
+    {
+        MajlisJob? best = null;
+        foreach (int clip in await Clips(trackId))
+        {
+            var job = await Read(() => majlis.Read(trackId, clip));
+            if (best is null || job.Seconds > best.Seconds) best = job;
+        }
+        return best!;
+    }
+
     [McpServerTool(Name = "majlis_remove_noise"), ToolSafety(Safety.Change), Description(
         "Lower steady background noise (fans, air conditioning, hiss) on every audio clip of a track, as one undo step. The recordings on disk "
         + "are not changed. amountDb 1..24 is the most it takes off (6–12 sounds natural). noiseBeat and noiseBeats choose a passage of noise "

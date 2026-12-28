@@ -13,6 +13,7 @@ public abstract class MajlisJob
 {
     public required int TrackId { get; init; }
     public required int ClipIndex { get; init; }
+    public required double Seconds { get; init; }
 }
 
 /// <summary>Minbar's majlis features on audio clips. Each reads on the engine thread, works on any
@@ -29,6 +30,13 @@ public interface IMajlisAudio
 
     /// <summary>Phrase ends in project beats. The clip must play unwarped.</summary>
     (double WordBeat, double EndBeat)[] PhraseEnds(MajlisJob job, double bpm);
+
+    /// <summary>Finds where <paramref name="other"/> belongs in time next to <paramref name="reference"/>, from what both microphones heard.</summary>
+    LineUp Compare(MajlisJob reference, MajlisJob other);
+
+    /// <summary>Moves the recordings of <paramref name="other"/>'s track so both play together, as one undo step. When that would
+    /// start before the beginning, the reference's track moves later instead. Returns the seconds it was out by (0 = already together).</summary>
+    double Align(MajlisJob reference, MajlisJob other, LineUp found, double bpm);
 
     /// <summary>Writes a cleaned copy of the clip's source. <paramref name="noise"/> is a passage of noise
     /// alone in project beats; null estimates it from the quietest parts. Returns the file.</summary>

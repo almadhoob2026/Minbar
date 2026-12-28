@@ -51,7 +51,7 @@ public partial class MainWindow
             Check(missing.Count == 0, "every operation finds its services" + string.Concat(missing.Select(m => "\n      " + m)));
 
             var headers = NativeMenu.GetMenu(this)?.Items.OfType<NativeMenuItem>().FirstOrDefault(i => i.Header == "Majlis")?.Menu?.Items.OfType<NativeMenuItem>().Select(i => i.Header).ToList();
-            Check(headers is { Count: >= 11 }, "the Majlis menu: " + string.Join(", ", headers ?? []));
+            Check(headers is { Count: >= 12 }, "the Majlis menu: " + string.Join(", ", headers ?? []));
 
             var tracks = new List<(int Id, string Name)>();
             foreach (var (file, name) in new[] { ("take2.wav", "Audio 1"), ("take1.wav", "Audio 2") })
@@ -64,7 +64,7 @@ public partial class MainWindow
             App.Services.GetRequiredService<ArrangementRefresh>().Refresh();
 
             var scripting = App.Services.GetRequiredService<ScriptingService>();
-            int number = 0;
+            int number = -1;
             foreach (var item in scripting.Bundled.ToList())
             {
                 number++;
@@ -88,7 +88,7 @@ public partial class MainWindow
                 // A build machine may have no sound output: nothing plays there, and these two say so.
                 bool silent = number is 2 or 4 && !_selfCheckPlayed && result.Error?.StartsWith("Play at least", StringComparison.Ordinal) == true;
                 Check(result.Ok || silent, $"{item.Name}: {(result.Ok ? text : result.Error)}{(silent ? " (no sound output here)" : "")}");
-                if (number is 1 or 8) await PictureAsync(new MajlisResultWindow(item.Name, result.Ok ? text.Replace(" | ", "\n") : result.Error ?? ""), Path.Combine(dir, $"{number}-result.png"));
+                if (number is 0 or 1 or 8) await PictureAsync(new MajlisResultWindow(item.Name, result.Ok ? text.Replace(" | ", "\n") : result.Error ?? ""), Path.Combine(dir, $"{number}-result.png"));
             }
             var saved = App.Services.GetRequiredService<Nota.Application.ISavedDevices>().Saved();
             Check(saved.Count >= 4 && saved.All(d => App.Services.GetRequiredService<Nota.Application.ISavedDevices>().Loads(d.Id)), "the browser lists: " + string.Join(", ", saved.Select(d => d.Name)));
