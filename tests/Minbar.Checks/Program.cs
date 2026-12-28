@@ -196,7 +196,7 @@ double StartOf(Track t) => t.Clips.TryGetAudioClipInfo(0, out var c) ? c.StartBe
 double Apart() => StartOf(crowd) - StartOf(voice);   // 3.7 when together: that much is missing from the crowd's start
 voice.Clips.AddAudio(near, 0, 0, 0, 1f);
 crowd.Clips.AddAudio(far, 16, 0, 0, 1f);
-Check(Run(0) is null && Math.Abs(Apart() - 3.7) < 0.004 && StartOf(voice) is 0 or 4.3, $"Line up: the crowd belongs 3.7 s after the reciter and is now at {Apart():0.0000}");
+Check(Run(0) is null && Math.Abs(Apart() - 3.7) < 0.004 && StartOf(crowd) == 8, $"Line up: the crowd belongs 3.7 s after the reciter and is now at {Apart():0.0000}");
 Check(Run(0) is null && Math.Abs(Apart() - 3.7) < 0.004, "run again, nothing moves");
 engine.History.Undo();
 Check(Math.Abs(StartOf(crowd) - 8) < 1e-6 || Math.Abs(Apart() - 3.7) < 0.004, $"Undo ({StartOf(crowd):0.000} s)");
