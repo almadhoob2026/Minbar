@@ -192,20 +192,20 @@ string near = Path.Combine(dir, "near.wav"), far = Path.Combine(dir, "far.wav"),
 Pair(3, near, far, 90, 3.7);
 Pair(4, other, Path.Combine(dir, "unused.wav"), 90, 0);
 foreach (var t in new[] { voice, crowd, bench }) while (t.Clips.TryGetAudioClipInfo(0, out _)) t.Clips.Remove(0);
-double Start(Track t) => t.Clips.TryGetAudioClipInfo(0, out var c) ? c.StartBeat / 2 : double.NaN;   // seconds at 120
-double Apart() => Start(crowd) - Start(voice);   // 3.7 when together: that much is missing from the crowd's start
+double StartOf(Track t) => t.Clips.TryGetAudioClipInfo(0, out var c) ? c.StartBeat / 2 : double.NaN;   // seconds at 120
+double Apart() => StartOf(crowd) - StartOf(voice);   // 3.7 when together: that much is missing from the crowd's start
 voice.Clips.AddAudio(near, 0, 0, 0, 1f);
 crowd.Clips.AddAudio(far, 16, 0, 0, 1f);
-Check(Run(0) is null && Math.Abs(Apart() - 3.7) < 0.004 && Start(voice) is 0 or 4.3, $"Line up: the crowd belongs 3.7 s after the reciter and is now at {Apart():0.0000}");
+Check(Run(0) is null && Math.Abs(Apart() - 3.7) < 0.004 && StartOf(voice) is 0 or 4.3, $"Line up: the crowd belongs 3.7 s after the reciter and is now at {Apart():0.0000}");
 Check(Run(0) is null && Math.Abs(Apart() - 3.7) < 0.004, "run again, nothing moves");
 engine.History.Undo();
-Check(Math.Abs(Start(crowd) - 8) < 1e-6 || Math.Abs(Apart() - 3.7) < 0.004, $"Undo ({Start(crowd):0.000} s)");
+Check(Math.Abs(StartOf(crowd) - 8) < 1e-6 || Math.Abs(Apart() - 3.7) < 0.004, $"Undo ({StartOf(crowd):0.000} s)");
 crowd.Clips.Move(0, 0); voice.Clips.Move(0, 40);
 Check(Run(1, new { reciter = voice.Id, crowd = crowd.Id }) is null && Math.Abs(Apart() - 3.7) < 0.004, $"Latmiya lines them up by itself ({Apart():0.0000})");
 crowd.Clips.Move(0, 0); voice.Clips.Move(0, 0);
-Check(Run(0, new { reference = crowd.Id }) is null && Math.Abs(Apart() - 3.7) < 0.004 && Start(voice) >= 0, $"when there is no room before the start, the reference moves later ({Start(voice):0.000} and {Start(crowd):0.000} s)");
+Check(Run(0, new { reference = crowd.Id }) is null && Math.Abs(Apart() - 3.7) < 0.004 && StartOf(voice) >= 0, $"when there is no room before the start, the reference moves later ({StartOf(voice):0.000} and {StartOf(crowd):0.000} s)");
 crowd.Clips.Remove(0); crowd.Clips.AddAudio(other, 10, 0, 0, 1f); voice.Clips.Move(0, 0);
-Check(Run(0) is null && Start(crowd) == 5 && Start(voice) == 0, "recordings of two different majalis are left where they are");
+Check(Run(0) is null && StartOf(crowd) == 5 && StartOf(voice) == 0, "recordings of two different majalis are left where they are");
 
 // The same tools for an unmodified Nota (tests/Minbar.Checks/standalone) stay inside a tool's limits too.
 foreach (var track in new[] { voice, crowd, engine.Tracks.Master }) while (track.Devices.AudioEffectCount > 0) track.Devices.RemoveAudioEffect(0);
