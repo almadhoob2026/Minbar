@@ -13,7 +13,7 @@ public class ImportsTests
     [InlineData(SampleKind.OneShot, true, 0, 0)]
     [InlineData(SampleKind.Loop, false, 0, 2)]
     [InlineData(SampleKind.Loop, true, 110, 2)]
-    [InlineData(SampleKind.Unknown, false, 110, 2)]
+    [InlineData(SampleKind.Unknown, false, 0, 2)]
     public void I1_WarpAndPitchRespectSampleKind(SampleKind kind, bool loops, double tempo, int shift)
     {
         var sample = new SampleInfo("take", 4, kind, default, 110, default, new(0, KeyMode.Major), default, []);
@@ -21,8 +21,8 @@ public class ImportsTests
     }
 
     [Fact]
-    public void I1_UnindexedSampleUsesMeasuredTempo()
-        => Assert.Equal((98d, 0), ImportTiming.Adjustments(null, 98, true, null));
+    public void I1_UnindexedRecordingKeepsItsSpeed()
+        => Assert.Equal((0d, 0), ImportTiming.Adjustments(null, 98, true, null));
 
     [Fact]
     public void I1_ConversionUsesDisplayedLengthOrSourceDuration()

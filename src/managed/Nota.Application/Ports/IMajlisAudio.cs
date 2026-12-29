@@ -31,6 +31,9 @@ public interface IMajlisAudio
     /// <summary>Phrase ends in project beats. The clip must play unwarped.</summary>
     (double WordBeat, double EndBeat)[] PhraseEnds(MajlisJob job, double bpm);
 
+    /// <summary>Switches Warp off on a track's recordings, so they play as they were recorded. Returns how many had it on.</summary>
+    int PlayAsRecorded(int trackId);
+
     /// <summary>Finds where <paramref name="other"/> belongs in time next to <paramref name="reference"/>, from what both microphones heard.</summary>
     LineUp Compare(MajlisJob reference, MajlisJob other);
 

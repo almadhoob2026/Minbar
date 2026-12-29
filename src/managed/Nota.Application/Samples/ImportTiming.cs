@@ -12,17 +12,18 @@ public static class ImportTiming
 
     public static double BeatsPerFrame(double beats, int frames) => frames > 0 ? beats / frames : 0;
 
-    // One-shots keep both their duration and pitch. An unindexed file uses the
-    // decoder's measurement, while a long take keeps its indexed tempo.
+    /// <summary>Longer than this is a recording, not a loop, whatever tempo was heard in it.</summary>
+    public const double LoopMaxSeconds = 60;
+
+    // Minbar: only a short loop is fitted to the project's tempo. A recording keeps its own speed: Nota also
+    // fitted long takes and files not indexed yet, which played a reciter at 4/5 speed beside his own crowd.
     public static (double Tempo, int Semitones) Adjustments(SampleInfo? sample, double measured,
         bool warpLoops, MusicalKey? matchKey)
     {
         double tempo = sample switch
         {
-            null => measured,
-            { Kind: SampleKind.OneShot } => 0,
-            { Kind: SampleKind.Loop } when !warpLoops => 0,
-            _ => sample.Bpm,
+            { Kind: SampleKind.Loop, DurationSec: <= LoopMaxSeconds } when warpLoops => sample.Bpm > 0 ? sample.Bpm : measured,
+            _ => 0,
         };
         int shift = matchKey is { } project && sample is { Kind: not SampleKind.OneShot, Key: { } key }
             ? key.SemitonesTo(project) : 0;

@@ -204,6 +204,9 @@ crowd.Clips.Move(0, 0); voice.Clips.Move(0, 40);
 Check(Run(1, new { reciter = voice.Id, crowd = crowd.Id }) is null && Math.Abs(Apart() - 3.7) < 0.004, $"Latmiya lines them up by itself ({Apart():0.0000})");
 crowd.Clips.Move(0, 0); voice.Clips.Move(0, 0);
 Check(Run(0, new { reference = crowd.Id }) is null && Math.Abs(Apart() - 3.7) < 0.004 && StartOf(voice) >= 0, $"when there is no room before the start, the reference moves later ({StartOf(voice):0.000} and {StartOf(crowd):0.000} s)");
+voice.Clips.AutoWarp(0, 150); crowd.Clips.Move(0, 30);
+Check(voice.Clips.TryGetAudioClipInfo(0, out var stretched) && stretched.WarpEnabled && Run(0) is null
+    && voice.Clips.TryGetAudioClipInfo(0, out stretched) && !stretched.WarpEnabled && Math.Abs(Apart() - 3.7) < 0.004, $"a stretched recording gets its own speed back and is lined up ({Apart():0.0000})");
 crowd.Clips.Remove(0); crowd.Clips.AddAudio(other, 10, 0, 0, 1f); voice.Clips.Move(0, 0);
 Check(Run(0) is null && StartOf(crowd) == 5 && StartOf(voice) == 0, "recordings of two different majalis are left where they are");
 

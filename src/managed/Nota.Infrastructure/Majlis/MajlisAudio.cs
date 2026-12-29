@@ -75,6 +75,25 @@ public sealed class MajlisAudio(TrackCollection tracks, AudioIo audio, EditHisto
             e => (j.Clip.StartBeat + e.WordSeconds * beats, j.Clip.StartBeat + e.EndSeconds * beats));
     }
 
+    public int PlayAsRecorded(int trackId)
+    {
+        var track = tracks.FindById(trackId) ?? throw new InvalidOperationException("There is no such track.");
+        int count = 0;
+        history.BeginGroup();
+        try
+        {
+            if (track.TryGetSnapshot(out var info))
+                for (int i = 0; i < info.ClipCount; i++)
+                    if (track.Clips.TryGetAudioClipInfo(i, out var clip) && clip.WarpEnabled)
+                    {
+                        track.Clips.SetWarp(i, false, clip.WarpMode);
+                        count++;
+                    }
+        }
+        finally { history.EndGroup(); }
+        return count;
+    }
+
     public LineUp Compare(MajlisJob reference, MajlisJob other)
     {
         Job a = (Job)reference, b = (Job)other;
@@ -177,6 +196,6 @@ public sealed class MajlisAudio(TrackCollection tracks, AudioIo audio, EditHisto
     private static void RequirePlain(Job j)
     {
         if (j.Clip.WarpEnabled || j.Clip.Reversed)
-            throw new InvalidOperationException("Turn Warp (and Reverse) off on this clip first: a majlis plays at its own speed.");
+            throw new InvalidOperationException("This clip is reversed or stretched. Click it and turn Reverse and Warp off in the panel below, then run this again.");
     }
 }

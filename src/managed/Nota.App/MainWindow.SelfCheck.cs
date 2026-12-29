@@ -90,6 +90,12 @@ public partial class MainWindow
                 Check(result.Ok || silent, $"{item.Name}: {(result.Ok ? text : result.Error)}{(silent ? " (no sound output here)" : "")}");
                 if (number is 0 or 1 or 8) await PictureAsync(new MajlisResultWindow(item.Name, result.Ok ? text.Replace(" | ", "\n") : result.Error ?? ""), Path.Combine(dir, $"{number}-result.png"));
             }
+            // A recording dropped on the timeline keeps its own speed, whatever tempo is heard in it.
+            var dropped = Engine.Tracks.AddAudio();
+            await ImportAudioInBackgroundAsync(Path.Combine(dir, "take1.wav"), dropped.Id, 0);
+            Check(dropped.Clips.TryGetAudioClipInfo(0, out var fresh) && !fresh.WarpEnabled, $"a dropped recording is not stretched (Warp {fresh.WarpEnabled})");
+            Engine.Tracks.Remove(dropped);
+
             var saved = App.Services.GetRequiredService<Nota.Application.ISavedDevices>().Saved();
             Check(saved.Count >= 4 && saved.All(d => App.Services.GetRequiredService<Nota.Application.ISavedDevices>().Loads(d.Id)), "the browser lists: " + string.Join(", ", saved.Select(d => d.Name)));
 

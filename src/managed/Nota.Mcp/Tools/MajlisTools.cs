@@ -57,6 +57,11 @@ public sealed class MajlisTools(Transport transport, EditHistory history, IEngin
         return all.OrderBy(e => e.WordBeat).ToArray();
     }
 
+    [McpServerTool(Name = "majlis_play_as_recorded"), ToolSafety(Safety.Change), Description(
+        "Switch Warp off on every recording of a track, so it plays at the speed it was recorded at and not fitted to the project's tempo. "
+        + "Returns how many had it on.")]
+    public Task<int> PlayAsRecorded(int trackId) => Mutate(() => majlis.PlayAsRecorded(trackId));
+
     public sealed record LineUpReading(
         [property: Description("False when the two recordings have too little in common to tell; nothing was moved")] bool Found,
         [property: Description("How far the recordings were moved against each other, ms; 0 = they were already together")] double MovedMs,
